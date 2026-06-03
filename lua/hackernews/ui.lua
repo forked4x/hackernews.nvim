@@ -163,6 +163,19 @@ local function navigate_comment(buf, direction, mode)
   end
 end
 
+--- Find an open HackerNews front page buffer (name prefix is not all digits)
+local function find_frontpage_buf()
+  for _, b in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_valid(b) then
+      local seg = vim.api.nvim_buf_get_name(b):match("([^/]+)%.hackernews$")
+      if seg and not seg:match("^%d+$") then
+        return b
+      end
+    end
+  end
+  return nil
+end
+
 --- Set up keymaps for frontpage buffer
 local function setup_frontpage_keymaps(buf)
   local keymaps = require("hackernews").config.keymaps
@@ -241,6 +254,10 @@ local function setup_comments_keymaps(buf)
   end, "Open in browser")
 
   set_keymap(buf, keymaps.close, function()
+    local fp = find_frontpage_buf()
+    if fp and fp ~= buf then
+      vim.api.nvim_set_current_buf(fp)
+    end
     vim.api.nvim_buf_delete(buf, { force = true })
   end, "Close buffer")
 
