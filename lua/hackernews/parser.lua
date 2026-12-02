@@ -53,7 +53,7 @@ function M.parse_frontpage(page_html)
     local subtext = block:match('<td class="subtext">(.-)</td>')
     if subtext then
       story.points = subtext:match('<span class="score"[^>]*>(%d+) point')
-      story.user = subtext:match('<a href="user%?id=[^"]*" class="hnuser">(.-)</a>')
+      story.user = subtext:match('<a href="user%?id=[^"]*"[^>]*>(.-)</a>')
       story.time_ago = subtext:match('<span class="age"[^>]*><a[^>]*>(.-)</a></span>')
 
       -- Comments count — last <a> in subtext with item?id= link
@@ -123,7 +123,7 @@ function M.parse_story_header(page_html)
   local subtext = fatitem:match('<td class="subtext">(.-)</td>')
   if subtext then
     header.points = subtext:match('<span class="score"[^>]*>(%d+) point')
-    header.user = subtext:match('<a href="user%?id=[^"]*" class="hnuser">(.-)</a>')
+    header.user = subtext:match('<a href="user%?id=[^"]*"[^>]*>(.-)</a>')
     header.time_ago = subtext:match('<span class="age"[^>]*><a[^>]*>(.-)</a></span>')
 
     local last_comment_text
@@ -179,7 +179,7 @@ function M.parse_comments(page_html)
     comment.indent = indent_str and tonumber(indent_str) or 0
 
     -- User
-    comment.user = block:match('<a href="user%?id=[^"]*" class="hnuser">(.-)</a>')
+    comment.user = block:match('<a href="user%?id=[^"]*"[^>]*>(.-)</a>')
 
     -- Time
     comment.time_ago = block:match('<span class="age"[^>]*><a[^>]*>(.-)</a></span>')
